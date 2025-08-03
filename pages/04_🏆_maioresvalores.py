@@ -40,7 +40,12 @@ else:
                 selected_categorical = 'Nenhuma'
                 st.info("Nenhuma coluna categórica disponível")
         
-        if selected_numeric:
+        # Verificação das colunas selecionadas
+        if selected_numeric not in dados.columns:
+            st.error(f"A coluna numérica selecionada '{selected_numeric}' não existe nos dados")
+        elif selected_categorical != 'Nenhuma' and selected_categorical not in dados.columns:
+            st.error(f"A coluna categórica selecionada '{selected_categorical}' não existe nos dados")
+        else:
             # Filtra os maiores valores
             if selected_categorical != 'Nenhuma':
                 top_data = dados.nlargest(top_n, selected_numeric)
@@ -113,17 +118,16 @@ else:
             with col4:
                 st.metric("Mediana", f"{dados[selected_numeric].median():.2f}")
         
-        # Análise adicional se existir a coluna PROPORCAO (compatibilidade com dados originais)
-        if 'PROPORCAO' in dados.columns and 'PROPORCAO' != selected_numeric:
-            st.subheader("Análise de Proporção (Dados Originais)")
-            
-            prop_data = dados.nlargest(top_n, 'PROPORCAO')
-            
-            if selected_categorical != 'Nenhuma' and selected_categorical in prop_data.columns:
-                fig_prop = px.bar(prop_data, 
-                                  x=selected_categorical, 
-                                  y='PROPORCAO',
-                                  title=f'Maiores Proporções - Top {top_n}')
-                fig_prop.update_xaxis(tickangle=45)
-                st.plotly_chart(fig_prop, use_container_width=True)
-
+            # Análise adicional se existir a coluna PROPORCAO (compatibilidade com dados originais)
+            if 'PROPORCAO' in dados.columns and 'PROPORCAO' != selected_numeric:
+                st.subheader("Análise de Proporção (Dados Originais)")
+                
+                prop_data = dados.nlargest(top_n, 'PROPORCAO')
+                
+                if selected_categorical != 'Nenhuma' and selected_categorical in prop_data.columns:
+                    fig_prop = px.bar(prop_data, 
+                                      x=selected_categorical, 
+                                      y='PROPORCAO',
+                                      title=f'Maiores Proporções - Top {top_n}')
+                    fig_prop.update_xaxis(tickangle=45)
+                    st.plotly_chart(fig_prop, use_container_width=True)
